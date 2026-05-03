@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Trend Radar — 開発ロードマップ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+JP:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --phase1: #00d4ff;
+    --phase2: #7c3aed;
+    --phase3: #10b981;
+    --phase4: #f59e0b;
+    --phase5: #f43f5e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 14px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  /* Stack badges */
+  .stack-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  .badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+  .badge-blue  { background: rgba(0,212,255,0.1);  border: 1px solid rgba(0,212,255,0.4);  color: var(--accent); }
+  .badge-purple{ background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.4); color: #a78bfa; }
+  .badge-green { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.4); color: var(--accent3); }
+  .badge-yellow{ background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.4); color: var(--warn); }
+
+  /* Overview table */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    margin-bottom: 64px;
+    border: 1px solid var(--border);
+  }
+
+  .ov-cell {
+    background: var(--surface);
+    padding: 20px 12px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  .ov-cell:last-child { border-right: none; }
+
+  .ov-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .ov-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Phase sections */
+  .phase {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phase-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .phase-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .phase-duration {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Tasks */
+  .tasks { display: flex; flex-direction: column; gap: 12px; }
+
+  .task {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .task:hover { background: rgba(255,255,255,0.02); }
+
+  .task-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .task-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .task-detail {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.7;
+  }
+
+  .task-detail code {
+    font-family: 'Space Mono', monospace;
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 11px;
+  }
+
+  .task-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  /* Phase color variants */
+  .p1 { --pc: var(--phase1); }
+  .p2 { --pc: var(--phase2); }
+  .p3 { --pc: var(--phase3); }
+  .p4 { --pc: var(--phase4); }
+  .p5 { --pc: var(--phase5); }
+
+  .phase-num.p1 { background: rgba(0,212,255,0.12); color: var(--phase1); border: 1px solid rgba(0,212,255,0.3); }
+  .phase-num.p2 { background: rgba(124,58,237,0.12); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .phase-num.p3 { background: rgba(16,185,129,0.12); color: var(--phase3); border: 1px solid rgba(16,185,129,0.3); }
+  .phase-num.p4 { background: rgba(245,158,11,0.12); color: var(--phase4); border: 1px solid rgba(245,158,11,0.3); }
+  .phase-num.p5 { background: rgba(244,63,94,0.12); color: var(--phase5); border: 1px solid rgba(244,63,94,0.3); }
+
+  .phase-title.p1 { color: var(--phase1); }
+  .phase-title.p2 { color: #a78bfa; }
+  .phase-title.p3 { color: var(--phase3); }
+  .phase-title.p4 { color: var(--phase4); }
+  .phase-title.p5 { color: var(--phase5); }
+
+  .task.p1 { border-left-color: var(--phase1); }
+  .task.p2 { border-left-color: var(--phase2); }
+  .task.p3 { border-left-color: var(--phase3); }
+  .task.p4 { border-left-color: var(--phase4); }
+  .task.p5 { border-left-color: var(--phase5); }
+
+  .task-tag.p1 { background: rgba(0,212,255,0.1); color: var(--phase1); }
+  .task-tag.p2 { background: rgba(124,58,237,0.1); color: #a78bfa; }
+  .task-tag.p3 { background: rgba(16,185,129,0.1); color: var(--phase3); }
+  .task-tag.p4 { background: rgba(245,158,11,0.1); color: var(--phase4); }
+  .task-tag.p5 { background: rgba(244,63,94,0.1); color: var(--phase5); }
+
+  .ov-num.p1 { color: var(--phase1); }
+  .ov-num.p2 { color: #a78bfa; }
+  .ov-num.p3 { color: var(--phase3); }
+  .ov-num.p4 { color: var(--phase4); }
+  .ov-num.p5 { color: var(--phase5); }
+
+  /* Tips box */
+  .tip-box {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 20px 24px;
+    margin-bottom: 48px;
+    border-radius: 2px;
+  }
+  .tip-box h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .tip-box ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tip-box li {
+    font-size: 13px;
+    color: #94a3b8;
+    padding-left: 16px;
+    position: relative;
+  }
+  .tip-box li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+  }
+  .tip-box li code {
+    font-family: 'Space Mono', monospace;
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    border-top: 1px solid var(--border);
+    padding-top: 32px;
+    margin-top: 64px;
+  }
+
+  @media (max-width: 640px) {
+    .overview { grid-template-columns: repeat(3, 1fr); }
+    .ov-cell:nth-child(4), .ov-cell:nth-child(5) { border-top: 2px solid var(--border); }
+    .phase-duration { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="tag">Development Roadmap</div>
+    <h1>Tech Trend Radar</h1>
+    <p class="subtitle">Claude Code × React × GitHub Pages × GitHub Actions</p>
+    <div class="stack-row">
+      <span class="badge badge-blue">Claude Code</span>
+      <span class="badge badge-blue">React + Vite</span>
+      <span class="badge badge-purple">GitHub Actions</span>
+      <span class="badge badge-green">GitHub Pages</span>
+      <span class="badge badge-yellow">Vitest</span>
+    </div>
+  </header>
+
+  <div class="overview">
+    <div class="ov-cell">
+      <div class="ov-num p1">01</div>
+      <div class="ov-label">環境構築</div>
+    </div>
+    <div class="ov-cell">
+      <div class="ov-num p2">02</div>
+      <div class="ov-label">アプリ開発</div>
+    </div>
+    <div class="ov-cell">
+      <div class="ov-num p3">03</div>
+      <div class="ov-label">テスト自動化</div>
+    </div>
+    <div class="ov-cell">
+      <div class="ov-num p4">04</div>
+      <div class="ov-label">CI/CD構築</div>
+    </div>
+    <div class="ov-cell">
+      <div class="ov-num p5">05</div>
+      <div class="ov-label">デプロイ</div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num p1">PHASE 01</span>
+      <span class="phase-title p1">環境構築 &amp; Claude Code 入門</span>
+      <span class="phase-duration">Day 1</span>
+    </div>
+    <div class="tasks">
+      <div class="task p1">
+        <div>
+          <div class="task-title">Claude Code のインストール</div>
+          <div class="task-desc">ターミナルで Claude Code を使えるようにする</div>
+          <div class="task-detail">
+            Node.js 18+ をインストール後、<code>npm install -g @anthropic-ai/claude-code</code> を実行。<br>
+            <code>claude</code> コマンドで起動確認。APIキーは初回起動時に設定。
+          </div>
+        </div>
+        <span class="task-tag p1">SETUP</span>
+      </div>
+      <div class="task p1">
+        <div>
+          <div class="task-title">VS Code 拡張機能の整備</div>
+          <div class="task-desc">快適な開発環境を整える</div>
+          <div class="task-detail">
+            推奨: <code>ESLint</code> / <code>Prettier</code> / <code>GitLens</code> / <code>GitHub Copilot</code> (任意)。<br>
+            VS Code の統合ターミナルで Claude Code を呼び出せるので相性が良い。
+          </div>
+        </div>
+        <span class="task-tag p1">SETUP</span>
+      </div>
+      <div class="task p1">
+        <div>
+          <div class="task-title">GitHub リポジトリの作成</div>
+          <div class="task-desc">プロジェクトの土台を作る</div>
+          <div class="task-detail">
+            GitHub で新規リポジトリを作成。リポジトリ名は <code>tech-trend-radar</code> など。<br>
+            Public にする（GitHub Pages の無料利用に必要）。<br>
+            ローカルに <code>git clone</code> して VS Code で開く。
+          </div>
+        </div>
+        <span class="task-tag p1">GIT</span>
+      </div>
+      <div class="task p1">
+        <div>
+          <div class="task-title">React + Vite プロジェクト生成</div>
+          <div class="task-desc">Claude Code に指示してプロジェクトを作成させる</div>
+          <div class="task-detail">
+            Claude Code を起動し、<code>「React + Vite + TypeScript でプロジェクトを作成して」</code> と指示するだけ。<br>
+            自動で <code>npm create vite@latest</code> を実行してくれる。初めての Claude Code 体験！
+          </div>
+        </div>
+        <span class="task-tag p1">CLAUDE CODE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num p2">PHASE 02</span>
+      <span class="phase-title p2">Tech Trend Radar アプリ開発</span>
+      <span class="phase-duration">Day 2〜5</span>
+    </div>
+    <div class="tasks">
+      <div class="task p2">
+        <div>
+          <div class="task-title">RSSフィード取得の実装</div>
+          <div class="task-desc">Hacker News / Zenn / Qiita などから記事を取得</div>
+          <div class="task-detail">
+            DBなし構成なので、RSS → JSONフィードを直接フェッチ。<br>
+            Claude Code に <code>「Hacker News API から上位30件を取得するカスタムフックを作って」</code> と指示。<br>
+            CORS回避には <code>allOrigins</code> など無料プロキシを利用。
+          </div>
+        </div>
+        <span class="task-tag p2">DEV</span>
+      </div>
+      <div class="task p2">
+        <div>
+          <div class="task-title">レーダーチャート コンポーネント</div>
+          <div class="task-desc">技術トレンドをビジュアル化する核心部分</div>
+          <div class="task-detail">
+            <code>recharts</code> または <code>d3.js</code> でレーダーチャートを実装。<br>
+            カテゴリ（AI / Security / Cloud / Frontend / Infra など）ごとにスコアを集計。<br>
+            Claude Code に「recharts で IT カテゴリのレーダーチャートを作って」と指示。
+          </div>
+        </div>
+        <span class="task-tag p2">DEV</span>
+      </div>
+      <div class="task p2">
+        <div>
+          <div class="task-title">ニュースカード &amp; フィルタ UI</div>
+          <div class="task-desc">記事一覧とカテゴリフィルタの実装</div>
+          <div class="task-detail">
+            カテゴリ別タブ、キーワード検索、ホット順ソートを実装。<br>
+            Tailwind CSS でスタイリング。Claude Code が CSS も自動生成してくれる。
+          </div>
+        </div>
+        <span class="task-tag p2">DEV</span>
+      </div>
+      <div class="task p2">
+        <div>
+          <div class="task-title">自動更新 &amp; キャッシュ機構</div>
+          <div class="task-desc">ページリロード不要で定期更新</div>
+          <div class="task-detail">
+            <code>setInterval</code> で15分ごとに再フェッチ。<code>localStorage</code> で前回データをキャッシュ。<br>
+            「最終更新: XX分前」表示を追加してUX向上。
+          </div>
+        </div>
+        <span class="task-tag p2">DEV</span>
+      </div>
+      <div class="task p2">
+        <div>
+          <div class="task-title">初回コミット &amp; ブランチ戦略</div>
+          <div class="task-desc">Git の基本ワークフローを確立する</div>
+          <div class="task-detail">
+            ブランチ戦略: <code>main</code>（本番）/ <code>develop</code>（開発）/ <code>feature/*</code>（機能別）。<br>
+            VS Code の Source Control パネルでコミット → Push。<br>
+            コミットメッセージは <code>feat: add radar chart component</code> のように書く（Conventional Commits）。
+          </div>
+        </div>
+        <span class="task-tag p2">GIT</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num p3">PHASE 03</span>
+      <span class="phase-title p3">テスト自動化</span>
+      <span class="phase-duration">Day 6〜7</span>
+    </div>
+    <div class="tasks">
+      <div class="task p3">
+        <div>
+          <div class="task-title">Vitest + Testing Library のセットアップ</div>
+          <div class="task-desc">React 向けテスト環境を整える</div>
+          <div class="task-detail">
+            <code>npm install -D vitest @testing-library/react @testing-library/user-event jsdom</code><br>
+            Claude Code に「Vitest の設定ファイルを作って」と依頼するのが最速。
+          </div>
+        </div>
+        <span class="task-tag p3">TEST</span>
+      </div>
+      <div class="task p3">
+        <div>
+          <div class="task-title">ユニットテストの作成</div>
+          <div class="task-desc">コンポーネントとユーティリティ関数のテスト</div>
+          <div class="task-detail">
+            テスト対象例: ニュースカードの描画 / カテゴリ分類ロジック / スコア計算関数。<br>
+            Claude Code に「NewsCard コンポーネントのテストを書いて」と指示するだけで生成。
+          </div>
+        </div>
+        <span class="task-tag p3">TEST</span>
+      </div>
+      <div class="task p3">
+        <div>
+          <div class="task-title">MSW でAPIモック</div>
+          <div class="task-desc">外部API依存を排除して安定したテストを実現</div>
+          <div class="task-detail">
+            <code>msw (Mock Service Worker)</code> でHacker News APIをモック。<br>
+            ネットワーク障害・空レスポンスなどのエッジケースもテスト可能に。
+          </div>
+        </div>
+        <span class="task-tag p3">TEST</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num p4">PHASE 04</span>
+      <span class="phase-title p4">GitHub Actions CI/CDパイプライン構築</span>
+      <span class="phase-duration">Day 8〜9</span>
+    </div>
+    <div class="tasks">
+      <div class="task p4">
+        <div>
+          <div class="task-title">CI ワークフロー（Pull Request 時）</div>
+          <div class="task-desc">PRごとにテスト・Lint を自動実行</div>
+          <div class="task-detail">
+            <code>.github/workflows/ci.yml</code> を作成。<br>
+            トリガー: <code>pull_request</code> → ESLint チェック → Vitest テスト実行 → ビルド確認。<br>
+            Claude Code に「GitHub Actions の CI ワークフローを作って」と指示で自動生成。
+          </div>
+        </div>
+        <span class="task-tag p4">CI/CD</span>
+      </div>
+      <div class="task p4">
+        <div>
+          <div class="task-title">CD ワークフロー（main push 時）</div>
+          <div class="task-desc">main マージで GitHub Pages に自動デプロイ</div>
+          <div class="task-detail">
+            <code>.github/workflows/deploy.yml</code> を作成。<br>
+            トリガー: <code>push to main</code> → <code>npm run build</code> → <code>peaceiris/actions-gh-pages</code> でデプロイ。<br>
+            所要時間は約2〜3分。マージしたら自動で本番反映。
+          </div>
+        </div>
+        <span class="task-tag p4">CI/CD</span>
+      </div>
+      <div class="task p4">
+        <div>
+          <div class="task-title">Branch Protection ルールの設定</div>
+          <div class="task-desc">CI が通らないと main にマージ不可にする</div>
+          <div class="task-detail">
+            GitHub の Settings → Branches → Branch protection rules で設定。<br>
+            「Require status checks to pass」を有効化。チーム開発の基本設定。
+          </div>
+        </div>
+        <span class="task-tag p4">GIT</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num p5">PHASE 05</span>
+      <span class="phase-title p5">GitHub Pages デプロイ &amp; 公開</span>
+      <span class="phase-duration">Day 10</span>
+    </div>
+    <div class="tasks">
+      <div class="task p5">
+        <div>
+          <div class="task-title">GitHub Pages の設定</div>
+          <div class="task-desc">リポジトリの Pages を有効化する</div>
+          <div class="task-detail">
+            Settings → Pages → Source を <code>gh-pages ブランチ</code> に設定。<br>
+            <code>vite.config.ts</code> の <code>base</code> をリポジトリ名に設定（例: <code>/tech-trend-radar/</code>）。
+          </div>
+        </div>
+        <span class="task-tag p5">DEPLOY</span>
+      </div>
+      <div class="task p5">
+        <div>
+          <div class="task-title">初回デプロイ &amp; 動作確認</div>
+          <div class="task-desc">本番URLで表示を確認する</div>
+          <div class="task-detail">
+            main ブランチに push → GitHub Actions が自動ビルド＆デプロイ。<br>
+            <code>https://&lt;ユーザー名&gt;.github.io/tech-trend-radar/</code> でアクセス確認。
+          </div>
+        </div>
+        <span class="task-tag p5">DEPLOY</span>
+      </div>
+      <div class="task p5">
+        <div>
+          <div class="task-title">カスタムドメイン（任意）&amp; OGP設定</div>
+          <div class="task-desc">SNSシェア時の見た目を整える</div>
+          <div class="task-detail">
+            OGPタグ（og:image, og:title）を設定してTwitter/Xカードを綺麗に表示。<br>
+            独自ドメインがあれば CNAME に設定可能。なくても問題なし。
+          </div>
+        </div>
+        <span class="task-tag p5">POLISH</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips -->
+  <div class="tip-box">
+    <h3>💡 CLAUDE CODE TIPS for 初心者</h3>
+    <ul>
+      <li>最初に <code>claude</code> と打つとインタラクティブモードが起動。日本語でそのまま指示できる。</li>
+      <li>ファイルを指定して編集依頼: <code>「src/components/NewsCard.tsx を修正して、スコアを表示する列を追加して」</code></li>
+      <li>エラーが出たら貼り付けるだけで解決策を提示してくれる。デバッグが劇的に速くなる。</li>
+      <li>コミット前に <code>「現在の変更内容を確認してコミットメッセージを提案して」</code> と聞くと良い。</li>
+      <li>テスト生成は Claude Code が最も得意な作業の一つ。既存コードに対して「テストを書いて」と指示するだけ。</li>
+    </ul>
+  </div>
+
+  <footer>
+    Tech Trend Radar — Development Roadmap v1.0<br>
+    Claude Code × React × GitHub Pages × GitHub Actions
+  </footer>
+
+</div>
+</body>
+</html>
